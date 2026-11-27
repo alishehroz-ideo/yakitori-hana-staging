@@ -576,23 +576,24 @@ function gbMarkReady() { if (gbReady) return; gbReady = true; gbReadyWaiters.spl
 const gbHooks = { onLock: null, onEnd: null };
 let gbRun = null, gbLast = null;
 
-// Their sound switch is their ♪ (audio.enabled, music and effects together); GameBull's mute IS it. Their default is OFF
-// (their README and GAMEBULL-INTEGRATION: 音は初期オフ, on purpose), so GameBull keeps it off until the player chooses,
-// and remembers the choice (their page resets it on every load).
+// Their sound switch is their ♪ (audio.enabled, music, grill and effects together); GameBull's mute IS it, in both kinds
+// of launch. Their page starts muted on every load (音は初期オフ); GameBull starts it ON (user's request 2026-11-27, QA:
+// "starts on mute by default"; as the other GameBull ports, trap W6) until the player turns their ♪ off, and remembers
+// the player's choice (their page never reads its own saved setting back).
 const GB_MUTE_KEY = 'YakitoriHana_Muted';
-let gbMuted = true;
-try { gbMuted = localStorage.getItem(GB_MUTE_KEY) !== '0'; } catch { /* private mode */ }
+let gbMuted = false;
+try { gbMuted = localStorage.getItem(GB_MUTE_KEY) === '1'; } catch { /* private mode */ }
 const gbSaveMute = () => { try { localStorage.setItem(GB_MUTE_KEY, gbMuted ? '1' : '0'); } catch { /* private mode */ } };
 function gbApplySound() { if (audio.enabled !== !gbMuted) $('sound').onclick(); }   // their own ♪ handler: their toggle + label
 $('sound').addEventListener('click', (e) => {
-  if (gbMode !== 'gamebull' || !e.isTrusted) return;
+  if (!e.isTrusted) return;
   gbMuted = !audio.enabled; gbSaveMute();
   gbLog('Their ♪: sound ' + (gbMuted ? 'off' : 'on') + ' (remembered).');
 });
-// iPhone: a run starts after a server call, outside the tap (trap W1); their own audio context is created / resumed
-// inside the lobby's taps when the player has sound on. Audio session "playback" (trap W2).
+// iPhone: a stage or a run starts after a server call, outside the tap (trap W1); their own audio context is created /
+// resumed inside every tap (their title and brief, the lobby) when the player has sound on. Audio session "playback" (W2).
 for (const t of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(t, () => {
-  if (gbMode !== 'gamebull' || gbMuted) return;
+  if (!gbMode || gbMuted) return;
   try {
     if (!audio.ctx) { const was = audio.enabled; audio.enabled = true; audio.unlock(); audio.enabled = was; if (audio.master && !was) audio.master.gain.value = 0; }
     else if (audio.ctx.state !== 'running') audio.ctx.resume().catch(() => {});
@@ -700,6 +701,10 @@ window.YHClient = {
     if (gbMode) return;
     gbMode = 'stage';
     gbLog('Stage Mode launch: their own title, brief, kitchen and result, on the Stage Mode API.');
+    // Sound ON unless the player turned their ♪ off (their own ♪ handler; their title stays silent: their home()
+    // silences it, their kitchen starts their music).
+    gbApplySound();
+    gbLog('Sound ' + (gbMuted ? 'off (the player\'s choice).' : 'on (GameBull default; their ♪ turns it off).'));
     gbStageStartup();
   },
   // Under the GameBull lobby: no kitchen, no panel of theirs, their sound stopped; their Ⅱ hidden (a GameBull run has no pause).
