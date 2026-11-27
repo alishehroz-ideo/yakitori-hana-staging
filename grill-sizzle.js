@@ -1,0 +1,11 @@
+/* Continuous charcoal sizzle, synthesized locally, routed through the existing mute control. */
+(function(root){class GrillSizzle{
+constructor(audio){this.audio=audio;this.loop=null;this.level=0;}
+update(game){const count=game?.active&&this.audio.enabled?game.grill.filter(p=>p&&p.state!=='burnt').length:0;const target=count? .75+count*.13:0;if(!target){this.stop();return;}const ctx=this.audio.ctx;if(!ctx||ctx.state!=='running')return;if(!this.loop){const rate=ctx.sampleRate,buffer=ctx.createBuffer(1,rate*16,rate),data=buffer.getChannelData(0);let seed=7831,low=0,air=0;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+// Low moist sizzling bed, with non-periodic charcoal and fat-drop events.
+for(let i=0;i<data.length;i++){const white=rand()*2-1;low=.96*low+.04*white;air=.4*air+.6*white;data[i]=low*.34+(white-air)*.065;}
+for(let t=.1;t<16;t+=.24+rand()*1.05){const length=.13+rand()*.7,volume=.15+rand()*.35,start=Math.floor(t*rate);let steam=0;for(let n=0;n<length*rate;n++){const age=n/rate,noise=rand()*2-1;steam=.7*steam+.3*noise;const env=(1-Math.exp(-age*80))*Math.exp(-age/(length*.28))*Math.min(1,(length-age)/.025);data[(start+n)%data.length]+=steam*env*volume;}}
+for(let t=.02;t<16;t+=.035+rand()*.22){const length=.005+rand()*.025,volume=.06+rand()*.22,start=Math.floor(t*rate);let damp=0;for(let n=0;n<length*rate;n++){const age=n/rate;damp=.28*damp+.72*(rand()*2-1);data[(start+n)%data.length]+=damp*Math.min(1,age/.0008)*Math.exp(-age/(length*.15))*volume;}}
+const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=7600;filter.Q.value=.5;gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(this.audio.master);source.start();this.loop={source,filter,gain};}if(target!==this.level){this.loop.gain.gain.setTargetAtTime(target,ctx.currentTime,.12);this.level=target;}}
+stop(){if(this.loop){this.loop.source.stop();this.loop.source.disconnect();this.loop.filter.disconnect();this.loop.gain.disconnect();this.loop=null;}this.level=0;}
+}if(typeof module!=='undefined')module.exports={GrillSizzle};else root.GrillSizzle=GrillSizzle;})(typeof window==='undefined'?globalThis:window);
