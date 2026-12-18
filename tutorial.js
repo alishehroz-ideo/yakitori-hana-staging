@@ -23,12 +23,12 @@ class YakitoriTutorial {
     take:['2 / 6','焼けた串をタップ','仕上げのお皿に移します'],
     season:['3 / 6','タレの器をタップ','注文と同じ味に仕上げます'],
     serve:['4 / 6','お客様のトレーをタップ','焼き鳥をお出しします'],
-    pour:['5 / 6','梅酒サワーをタップ','サーバーから注ぎます'],
+    pour:['5 / 6','梅サワーをタップ','サーバーから注ぎます'],
     pouring:['5 / 6','注ぎ終わるまで待とう','2秒でグラスが満たされます'],
     drink:['6 / 6','同じグラスをタップ','ドリンクをお出しします'],
     thanks:['できました！','ありがとう！','これから180秒の営業です']
   }[this.step]||[];}
-  get target(){return {stock:'レバーを焼く',take:'焼き台 1 取り出す・焦げを廃棄',season:'タレで仕上げる',serve:'提供トレー 1',pour:'梅酒サワーを注ぐ・提供',drink:'梅酒サワーを注ぐ・提供'}[this.step]||null;}
+  get target(){return {stock:'レバーを焼く',take:'焼き台 1 取り出す・焦げを廃棄',season:'タレで仕上げる',serve:'提供トレー 1',pour:'梅サワーを注ぐ・提供',drink:'梅サワーを注ぐ・提供'}[this.step]||null;}
   allows(name){return !this.finished&&name===this.target;}
   update(dt){
     const g=this.kitchen;
